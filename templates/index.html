@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>柳小雨体重记录 💕</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Sans+MS&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', '华文彩云', 'Fredoka One', cursive, sans-serif;
+            background: linear-gradient(135deg, #FFE6EA 0%, #FFB6C1 50%, #FFC0CB 100%);
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* 左右分栏布局 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 顶部标题区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FF69B4;
+            text-shadow:
+                3px 3px 0 #000,
+                -3px -3px 0 #000,
+                3px -3px 0 #000,
+                -3px 3px 0 #000,
+                4px 4px 8px rgba(0,0,0,0.3);
+            letter-spacing: 8px;
+            animation: titlePulse 2s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* HelloKitty Logo */
+        .logo {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            filter: drop-shadow(3px 3px 4px rgba(0,0,0,0.2));
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(-50%) rotate(-5deg); }
+            50% { transform: translateY(-55%) rotate(5deg); }
+        }
+
+        /* 分析按钮 */
+        .analyze-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 15px 30px;
+            font-size: 20px;
+            font-family: inherit;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            border: 3px solid #000;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 4px 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            background: linear-gradient(135deg, #FF1493, #DC143C);
+            box-shadow: 6px 6px 12px rgba(255,105,180,0.4);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(-48%) scale(1.03);
+        }
+
+        /* 图表容器 */
+        .chart-section {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow:
+                0 8px 32px rgba(255, 105, 180, 0.2),
+                inset 0 0 20px rgba(255, 255, 255, 0.8);
+            border: 3px solid #FFB6C1;
+            transition: all 0.3s ease;
+        }
+
+        .chart-section:hover {
+            box-shadow:
+                0 12px 40px rgba(255, 105, 180, 0.3),
+                inset 0 0 20px rgba(255, 255, 255, 0.8);
+            border-color: #FF69B4;
+        }
+
+        #chart {
+            width: 100%;
+            height: 500px;
+        }
+
+        /* AI 饮食管家模块 */
+        .ai-food-section {
+            background: linear-gradient(135deg, #FFE6EA, #FFF0F5);
+            border-radius: 25px;
+            padding: 25px;
+            border: 3px solid #FFB6C1;
+            box-shadow:
+                0 8px 32px rgba(255, 105, 180, 0.2),
+                inset 0 0 20px rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            position: sticky;
+            top: 20px;
+        }
+
+        .ai-food-section:hover {
+            box-shadow:
+                0 12px 40px rgba(255, 105, 180, 0.3),
+                inset 0 0 20px rgba(255, 255, 255, 0.8);
+            border-color: #FF69B4;
+        }
+
+        .ai-food-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #FFB6C1;
+        }
+
+        .ai-food-icon {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .ai-food-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #FF69B4;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            flex: 1;
+        }
+
+        .ai-food-camera {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #FFB6C1, #FF69B4);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 2px 2px 6px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+        }
+
+        .ai-food-camera:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            box-shadow: 4px 4px 12px rgba(255, 105, 180, 0.4);
+        }
+
+        .ai-food-camera:active {
+            transform: scale(1.05);
+        }
+
+        .ai-food-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 15px;
+            font-family: inherit;
+            border: 2px solid #FFB6C1;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            outline: none;
+            resize: vertical;
+            min-height: 100px;
+            margin-bottom: 15px;
+        }
+
+        .ai-food-input:focus {
+            border-color: #FF69B4;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.3);
+            background: #fff;
+            transform: scale(1.02);
+        }
+
+        .ai-food-input:hover {
+            border-color: #FF69B4;
+            transform: scale(1.01);
+        }
+
+        .ai-analyze-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-family: inherit;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            border: 2px solid #000;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .ai-analyze-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #FF1493, #DC143C);
+            box-shadow: 5px 5px 10px rgba(255, 105, 180, 0.4);
+        }
+
+        .ai-analyze-btn:active {
+            transform: scale(1.03);
+        }
+
+        .ai-analyze-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .ai-result {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            display: none;
+        }
+
+        .ai-result.show {
+            display: block;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .ai-calories {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .ai-calories-label {
+            font-size: 14px;
+            color: #FF1493;
+            margin-bottom: 5px;
+        }
+
+        .ai-calories-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #FF1493;
+            font-family: 'Fredoka One', cursive;
+            text-shadow: 2px 2px 0 rgba(255, 105, 180, 0.3);
+        }
+
+        .ai-calories-unit {
+            font-size: 16px;
+            color: #FF69B4;
+        }
+
+        .ai-advice-box {
+            background: linear-gradient(135deg, #FFF0F5, #FFE6EA);
+            border: 2px solid #FFB6C1;
+            border-radius: 15px;
+            padding: 15px;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .ai-advice-box::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 10px solid #FFB6C1;
+        }
+
+        .ai-advice-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #FF1493;
+            margin-bottom: 10px;
+        }
+
+        .ai-advice-text {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.8;
+        }
+
+        .ai-loading {
+            text-align: center;
+            padding: 20px;
+            color: #FF1493;
+            display: none;
+        }
+
+        .ai-loading.show {
+            display: block;
+        }
+
+        /* 标签页切换 */
+        .food-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .food-tabs .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid #FFB6C1;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            color: #FF69B4;
+            transition: all 0.3s ease;
+        }
+
+        .food-tabs .tab:hover {
+            background: rgba(255, 182, 193, 0.3);
+            transform: scale(1.02);
+        }
+
+        .food-tabs .tab.active {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: #fff;
+            border-color: #FF1493;
+        }
+
+        /* 食物记录列表 */
+        .food-list-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px dashed #FFB6C1;
+        }
+
+        .food-list-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF69B4;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+            margin-bottom: 12px;
+        }
+
+        .food-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .food-item:hover {
+            background: rgba(255, 182, 193, 0.3);
+            transform: translateX(5px);
+        }
+
+        .food-item-info {
+            flex: 1;
+        }
+
+        .food-item-name {
+            font-size: 14px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .food-item-date {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .food-item-calories {
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF1493;
+            margin-right: 10px;
+        }
+
+        .food-item-delete {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: #FFB6C1;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .food-item-delete:hover {
+            background: #FF69B4;
+            transform: scale(1.1);
+        }
+
+        .food-list-total {
+            margin-top: 15px;
+            padding: 12px;
+            background: linear-gradient(135deg, #FFE6EA, #FFF0F5);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #FF1493;
+            border: 2px solid #FFB6C1;
+        }
+
+        /* 图片上传样式 */
+        .image-preview {
+            margin: 10px 0 15px 0;
+            position: relative;
+            display: inline-block;
+        }
+
+        .image-preview img {
+            max-width: 180px;
+            max-height: 120px;
+            border-radius: 10px;
+            border: 3px solid #FFB6C1;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .image-remove-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FF69B4;
+            color: #fff;
+            border: 2px solid #fff;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .image-remove-btn:hover {
+            background: #FF1493;
+            transform: scale(1.1);
+        }
+
+        .error-message {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 0, 0, 0.1);
+            border: 2px solid #FF69B4;
+            border-radius: 8px;
+            color: #DC143C;
+            font-size: 13px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* CRUD 功能区域 */
+        .crud-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .crud-card {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            padding: 25px;
+            border: 3px solid #FFB6C1;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease-out backwards;
+        }
+
+        .crud-card:nth-child(1) { animation-delay: 0.1s; }
+        .crud-card:nth-child(2) { animation-delay: 0.2s; }
+        .crud-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .crud-card:hover {
+            transform: translateY(-5px);
+            box-shadow:
+                0 15px 35px rgba(255, 105, 180, 0.3),
+                0 5px 15px rgba(0,0,0,0.1);
+            border-color: #FF69B4;
+        }
+
+        .crud-card h3 {
+            font-size: 24px;
+            color: #FF69B4;
+            text-shadow: 2px 2px 0 #000;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 16px;
+            color: #FF1493;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 16px;
+            font-family: inherit;
+            border: 2px solid #FFB6C1;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #FF69B4;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.3);
+            background: #fff;
+        }
+
+        .crud-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            font-family: inherit;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #FFB6C1, #FF69B4);
+            border: 2px solid #000;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .crud-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            box-shadow: 5px 5px 10px rgba(255, 105, 180, 0.4);
+        }
+
+        .crud-btn:active {
+            transform: scale(1.03) translateY(1px);
+        }
+
+        .crud-btn.add { background: linear-gradient(135deg, #FFB6C1, #FF69B4); }
+        .crud-btn.update { background: linear-gradient(135deg, #DDA0DD, #BA55D3); }
+        .crud-btn.delete { background: linear-gradient(135deg, #FFA07A, #FF6347); }
+
+        /* 分析结果对话框 */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dialog-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .dialog {
+            background: linear-gradient(135deg, #FFE6EA, #FFF0F5);
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 4px solid #FF69B4;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.4);
+            animation: dialogSlideIn 0.4s ease-out;
+            position: relative;
+        }
+
+        @keyframes dialogSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .dialog h3 {
+            font-size: 24px;
+            color: #FF69B4;
+            text-shadow: 2px 2px 0 #000;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .dialog-content {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .dialog-close {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            font-family: inherit;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            border: 2px solid #000;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dialog-close:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, #FF1493, #DC143C);
+        }
+
+        /* 消息提示 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #FF69B4;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF1493;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+            z-index: 2000;
+            transition: transform 0.4s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #FFB6C1;
+            border-top-color: #FF69B4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 32px;
+                letter-spacing: 4px;
+            }
+            .logo {
+                width: 60px;
+                height: 60px;
+                position: static;
+                transform: none;
+                display: block;
+                margin: 0 auto 15px;
+                animation: none;
+            }
+            .header {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+            .analyze-btn {
+                position: static;
+                transform: none;
+                margin-top: 15px;
+            }
+            #chart {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部标题 -->
+        <div class="header">
+            <img src="/static/HelloKitty.png" alt="Hello Kitty" class="logo">
+            <h1 class="title">💗 柳小雨体重记录 💗</h1>
+            <button class="analyze-btn" onclick="showAnalysis()">🐣 体重变化分析</button>
+        </div>
+
+        <!-- 左右分栏布局 -->
+        <div class="main-layout">
+            <!-- 左侧：图表和 CRUD 操作 -->
+            <div class="left-panel">
+                <!-- 图表区域 -->
+                <div class="chart-section">
+                    <div id="chart"></div>
+                </div>
+
+                <!-- CRUD 功能区域 -->
+                <div class="crud-section">
+            <!-- 添加记录 -->
+            <div class="crud-card">
+                <h3>➕ 添加记录</h3>
+                <div class="form-group">
+                    <label>📅 日期</label>
+                    <input type="date" id="addDate" required>
+                </div>
+                <div class="form-group">
+                    <label>🧸 体重 (斤)</label>
+                    <input type="number" id="addWeight" step="0.1" placeholder="例如：94.9" required>
+                </div>
+                <button class="crud-btn add" onclick="addRecord()">确认添加</button>
+            </div>
+
+            <!-- 修改记录 -->
+            <div class="crud-card">
+                <h3>✏️ 修改记录</h3>
+                <div class="form-group">
+                    <label>📅 选择日期</label>
+                    <input type="date" id="updateDate" required>
+                </div>
+                <div class="form-group">
+                    <label>🧸 新体重 (斤)</label>
+                    <input type="number" id="updateWeight" step="0.1" placeholder="输入新体重" required>
+                </div>
+                <button class="crud-btn update" onclick="updateRecord()">确认修改</button>
+            </div>
+
+            <!-- 删除记录 -->
+            <div class="crud-card">
+                <h3>🗑️ 删除记录</h3>
+                <div class="form-group">
+                    <label>📅 选择日期</label>
+                    <input type="date" id="deleteDate" required>
+                </div>
+                <button class="crud-btn delete" onclick="deleteRecord()">确认删除</button>
+            </div>
+        </div>
+            </div>
+
+            <!-- 右侧：饮食管家 -->
+            <div class="ai-food-section">
+                <div class="ai-food-header">
+                    <img src="/static/eat.png" alt="饮食图标" class="ai-food-icon" onerror="this.style.display='none'">
+                    <span class="ai-food-title">饮食管家刘文秸</span>
+                    <label class="ai-food-camera" title="上传美食照片">
+                        📸
+                        <input type="file" id="foodImage" accept="image/*" onchange="previewImage(this)" hidden>
+                    </label>
+                </div>
+
+                <!-- 标签页切换 -->
+                <div class="food-tabs">
+                    <div class="tab active" onclick="switchTab('analyze')">🔍 热量分析</div>
+                    <div class="tab" onclick="switchTab('record')">📝 记录食物</div>
+                </div>
+
+                <!-- AI 分析面板 -->
+                <div id="analyzePanel">
+                    <!-- 图片预览区域 -->
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImg" src="" alt="预览">
+                        <button class="image-remove-btn" onclick="removeImage()">✕</button>
+                    </div>
+
+                    <textarea class="ai-food-input" id="foodInput" placeholder="请输入今天吃的所有食物，例如：&#10;早上吃了两个肉包，中午一份黄焖鸡米饭，下午喝了一杯奶茶"></textarea>
+
+                    <button class="ai-analyze-btn" id="analyzeFoodBtn" onclick="analyzeFood()">
+                        <span>刘文秸帮你分析</span>
+                    </button>
+
+                    <div class="ai-loading" id="aiLoading">
+                        <span class="loading"></span>
+                        正在计算卡路里...
+                    </div>
+
+                    <div class="ai-result" id="aiResult">
+                        <div class="ai-calories">
+                            <div class="ai-calories-label">总热量</div>
+                            <div class="ai-calories-value"><span id="caloriesValue">0</span></div>
+                            <div class="ai-calories-unit">大卡 (kcal)</div>
+                        </div>
+                        <div class="ai-advice-box">
+                            <div class="ai-advice-title">⭐️ 健康建议</div>
+                            <div class="ai-advice-text" id="adviceText"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 记录食物面板 -->
+                <div id="recordPanel" style="display: none;">
+                    <div class="form-group">
+                        <label>📅 日期</label>
+                        <input type="date" id="foodRecordDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>🍔 食物名称</label>
+                        <input type="text" id="foodName" placeholder="例如：苹果、米饭、炸鸡">
+                    </div>
+                    <div class="form-group">
+                        <label>🔥 热量 (大卡)</label>
+                        <input type="number" id="foodCalories" step="1" placeholder="例如：150">
+                    </div>
+                    <button class="crud-btn add" onclick="addFoodRecord()" style="margin-top: 10px;">✅ 添加记录</button>
+                </div>
+
+                <!-- 食物记录列表 -->
+                <div class="food-list-section">
+                    <h4 class="food-list-title">📋 今日食物记录</h4>
+                    <div class="food-list" id="foodList">
+                        <div style="text-align: center; color: #999; padding: 20px;">暂无记录</div>
+                    </div>
+                    <div class="food-list-total">
+                        今日总热量：<span id="todayCalories">0</span> 大卡
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分析结果对话框 -->
+    <div class="dialog-overlay" id="dialogOverlay">
+        <div class="dialog">
+            <h3>🔮 健康分析</h3>
+            <div class="dialog-content" id="dialogContent">
+                <div style="text-align: center; padding: 20px;">
+                    <span class="loading"></span>
+                    正在分析中...
+                </div>
+            </div>
+            <button class="dialog-close" onclick="closeDialog()">💕 关闭</button>
+        </div>
+    </div>
+
+    <!-- 消息提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let chart = null;
+        let chartData = [];
+        let nodeImage = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initChart();
+            loadData();
+            loadNodeImage();
+            loadFoodRecords();
+        });
+
+        // 加载结点图片
+        function loadNodeImage() {
+            const img = new Image();
+            img.src = '/static/结点.png';
+            img.onload = function() {
+                nodeImage = img;
+                updateChart();
+            };
+            img.onerror = function() {
+                console.log('结点图片加载失败，使用默认图标');
+                updateChart();
+            };
+        }
+
+        // 初始化图表
+        function initChart() {
+            chart = echarts.init(document.getElementById('chart'), null, {
+                renderer: 'canvas',
+                devicePixelRatio: window.devicePixelRatio
+            });
+
+            window.addEventListener('resize', function() {
+                chart && chart.resize();
+            });
+        }
+
+        // 加载数据
+        async function loadData() {
+            try {
+                const response = await fetch('/api/data');
+                const result = await response.json();
+                if (result.success) {
+                    chartData = result.data;
+                    updateChart();
+                    updateDateInputs();
+                }
+            } catch (error) {
+                showToast('❌ 数据加载失败：' + error.message);
+            }
+        }
+
+        // 更新图表
+        function updateChart() {
+            if (!chart || chartData.length === 0) return;
+
+            const dates = chartData.map(item => item.date);
+            const weights = chartData.map(item => item.weight);
+
+            // 自定义结点图片作为图标
+            const symbolImage = nodeImage ?
+                `image://${nodeImage.src}` :
+                'circle';
+
+            const option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: function(params) {
+                        return `<span style="font-size:14px;color:#FF1493;font-weight:bold;">
+                                    ${params[0].name}<br/>
+                                    体重：${params[0].value} 斤
+                                </span>`;
+                    },
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#FF69B4',
+                    borderWidth: 2,
+                    borderRadius: 10,
+                    padding: 10,
+                    textStyle: {
+                        color: '#FF1493'
+                    }
+                },
+                grid: {
+                    left: '5%',
+                    right: '5%',
+                    bottom: '10%',
+                    top: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLine: {
+                        lineStyle: {
+                            color: '#FF69B4',
+                            width: 2
+                        }
+                    },
+                    axisLabel: {
+                        color: '#FF1493',
+                        fontSize: 12,
+                        fontFamily: 'Comic Sans MS',
+                        fontWeight: 'bold'
+                    },
+                    axisTick: {
+                        lineStyle: {
+                            color: '#FFB6C1'
+                        }
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '体重 (斤)',
+                    nameTextStyle: {
+                        color: '#FF1493',
+                        fontSize: 14,
+                        fontFamily: 'Comic Sans MS',
+                        fontWeight: 'bold'
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: '#FF69B4',
+                            width: 2
+                        }
+                    },
+                    axisLabel: {
+                        color: '#FF1493',
+                        fontSize: 12,
+                        fontFamily: 'Comic Sans MS',
+                        fontWeight: 'bold'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: 'rgba(255, 182, 193, 0.3)',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [{
+                    name: '体重',
+                    type: 'line',
+                    data: weights,
+                    smooth: true,
+                    symbol: symbolImage,
+                    symbolSize: 30,
+                    lineStyle: {
+                        color: '#FF69B4',
+                        width: 4,
+                        shadowColor: 'rgba(255, 105, 180, 0.5)',
+                        shadowBlur: 10
+                    },
+                    itemStyle: {
+                        color: '#FF69B4',
+                        shadowColor: 'rgba(255, 105, 180, 0.5)',
+                        shadowBlur: 10
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(255, 105, 180, 0.3)' },
+                            { offset: 1, color: 'rgba(255, 105, 180, 0.05)' }
+                        ])
+                    },
+                    animationDuration: 1500,
+                    animationEasing: 'cubicInOut'
+                }]
+            };
+
+            chart.setOption(option);
+        }
+
+        // 更新日期输入框的可选日期
+        function updateDateInputs() {
+            const dates = chartData.map(item => item.date);
+            const minDate = dates.length > 0 ? dates[0] : '2024-01-01';
+            const maxDate = dates.length > 0 ? dates[dates.length - 1] : new Date().toISOString().split('T')[0];
+
+            ['addDate', 'updateDate', 'deleteDate'].forEach(id => {
+                const input = document.getElementById(id);
+                if (id === 'addDate') {
+                    input.min = minDate;
+                    input.max = new Date().toISOString().split('T')[0];
+                } else {
+                    input.min = minDate;
+                    input.max = maxDate;
+                }
+            });
+        }
+
+        // 显示消息
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 添加记录
+        async function addRecord() {
+            const date = document.getElementById('addDate').value;
+            const weight = document.getElementById('addWeight').value;
+
+            if (!date || !weight) {
+                showToast('❌ 请填写完整信息');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, weight })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('✅ ' + result.message);
+                    document.getElementById('addWeight').value = '';
+                    loadData();
+                } else {
+                    showToast('❌ ' + result.message);
+                }
+            } catch (error) {
+                showToast('❌ 添加失败：' + error.message);
+            }
+        }
+
+        // 修改记录
+        async function updateRecord() {
+            const date = document.getElementById('updateDate').value;
+            const weight = document.getElementById('updateWeight').value;
+
+            if (!date || !weight) {
+                showToast('❌ 请填写完整信息');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, weight })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('✅ ' + result.message);
+                    document.getElementById('updateWeight').value = '';
+                    loadData();
+                } else {
+                    showToast('❌ ' + result.message);
+                }
+            } catch (error) {
+                showToast('❌ 修改失败：' + error.message);
+            }
+        }
+
+        // 删除记录
+        async function deleteRecord() {
+            const date = document.getElementById('deleteDate').value;
+
+            if (!date) {
+                showToast('❌ 请选择日期');
+                return;
+            }
+
+            if (!confirm(`确定要删除 ${date} 的体重记录吗？`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('✅ ' + result.message);
+                    loadData();
+                } else {
+                    showToast('❌ ' + result.message);
+                }
+            } catch (error) {
+                showToast('❌ 删除失败：' + error.message);
+            }
+        }
+
+        // 显示分析
+        async function showAnalysis() {
+            const overlay = document.getElementById('dialogOverlay');
+            const content = document.getElementById('dialogContent');
+
+            overlay.classList.add('show');
+            content.innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <span class="loading"></span>
+                    正在分析近 5 天体重数据...
+                </div>
+            `;
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    // 将换行符转换为<br>，并保留 emoji
+                    content.innerHTML = `<p style="white-space: pre-wrap; line-height: 1.8;">${result.analysis}</p>`;
+                } else {
+                    content.innerHTML = `<p style="color: #FF1493;">❌ ${result.message}</p>`;
+                }
+            } catch (error) {
+                content.innerHTML = `<p style="color: #FF1493;">❌ 分析失败：${error.message}</p>`;
+            }
+        }
+
+        // 关闭对话框
+        function closeDialog() {
+            document.getElementById('dialogOverlay').classList.remove('show');
+        }
+
+        // 点击对话框外部关闭
+        document.getElementById('dialogOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDialog();
+            }
+        });
+
+        // AI 食物分析
+        async function analyzeFood() {
+            const foodInput = document.getElementById('foodInput').value.trim();
+            const loading = document.getElementById('aiLoading');
+            const result = document.getElementById('aiResult');
+            const btn = document.getElementById('analyzeFoodBtn');
+            const imageFile = document.getElementById('foodImage').files[0];
+
+            // 检查是否有图片或文字
+            if (!foodInput && !imageFile) {
+                showToast('❌ 请输入食物内容或上传图片');
+                return;
+            }
+
+            // 显示加载状态
+            loading.classList.add('show');
+            result.classList.remove('show');
+            btn.disabled = true;
+
+            // 如果有图片，使用图片识别 API
+            if (imageFile) {
+                btn.innerHTML = '<span>👀 刘文秸正在看图中...</span>';
+
+                const formData = new FormData();
+                formData.append('image', imageFile);
+                formData.append('food_text', foodInput);
+
+                try {
+                    const response = await fetch('/api/analyze_diet', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await response.json();
+
+                    if (data.success) {
+                        document.getElementById('caloriesValue').textContent = data.calories.toLocaleString();
+                        document.getElementById('adviceText').textContent = data.advice;
+                        result.classList.add('show');
+                    } else {
+                        showToast('❌ ' + data.message);
+                    }
+                } catch (error) {
+                    showToast('❌ 分析失败：' + error.message);
+                } finally {
+                    loading.classList.remove('show');
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>刘文秸帮你分析</span>';
+                }
+            } else {
+                // 纯文字分析
+                btn.innerHTML = '<span>🔍 分析中...</span>';
+
+                try {
+                    const response = await fetch('/api/food_analyze', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ food_text: foodInput })
+                    });
+                    const data = await response.json();
+
+                    if (data.success) {
+                        document.getElementById('caloriesValue').textContent = data.calories.toLocaleString();
+                        document.getElementById('adviceText').textContent = data.advice;
+                        result.classList.add('show');
+                    } else {
+                        showToast('❌ ' + data.message);
+                    }
+                } catch (error) {
+                    showToast('❌ 分析失败：' + error.message);
+                } finally {
+                    loading.classList.remove('show');
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>刘文秸帮你分析</span>';
+                }
+            }
+        }
+
+        // 预览图片
+        function previewImage(input) {
+            const file = input.files[0];
+            if (file) {
+                // 验证文件大小（最大 10MB）
+                if (file.size > 10 * 1024 * 1024) {
+                    showToast('❌ 图片大小不能超过 10MB');
+                    input.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 移除图片
+        function removeImage() {
+            const input = document.getElementById('foodImage');
+            input.value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('previewImg').src = '';
+        }
+
+        // 切换标签页
+        function switchTab(tab) {
+            const analyzePanel = document.getElementById('analyzePanel');
+            const recordPanel = document.getElementById('recordPanel');
+            const tabs = document.querySelectorAll('.food-tabs .tab');
+
+            if (tab === 'analyze') {
+                analyzePanel.style.display = 'block';
+                recordPanel.style.display = 'none';
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                analyzePanel.style.display = 'none';
+                recordPanel.style.display = 'block';
+                tabs[0].classList.remove('active');
+                tabs[1].classList.add('active');
+                // 设置默认日期为今天
+                document.getElementById('foodRecordDate').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        // 添加食物记录
+        async function addFoodRecord() {
+            const date = document.getElementById('foodRecordDate').value;
+            const foodName = document.getElementById('foodName').value.trim();
+            const calories = document.getElementById('foodCalories').value;
+
+            if (!date || !foodName || !calories) {
+                showToast('❌ 请填写完整信息');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/food_record', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, food_name: foodName, calories })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('✅ ' + result.message);
+                    document.getElementById('foodName').value = '';
+                    document.getElementById('foodCalories').value = '';
+                    loadFoodRecords();
+                } else {
+                    showToast('❌ ' + result.message);
+                }
+            } catch (error) {
+                showToast('❌ 添加失败：' + error.message);
+            }
+        }
+
+        // 加载食物记录
+        async function loadFoodRecords() {
+            try {
+                const response = await fetch('/api/food_records');
+                const result = await response.json();
+                if (result.success) {
+                    renderFoodList(result.data);
+                }
+            } catch (error) {
+                console.error('加载食物记录失败:', error);
+            }
+        }
+
+        // 渲染食物列表
+        function renderFoodList(records) {
+            const foodList = document.getElementById('foodList');
+            const today = new Date().toISOString().split('T')[0];
+            const todayRecords = records.filter(r => r.date === today);
+
+            // 计算今日总热量
+            const totalCalories = todayRecords.reduce((sum, r) => sum + r.calories, 0);
+            document.getElementById('todayCalories').textContent = totalCalories.toLocaleString();
+
+            if (records.length === 0) {
+                foodList.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无记录</div>';
+                return;
+            }
+
+            // 按日期倒序排列
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            foodList.innerHTML = records.map(record => `
+                <div class="food-item" data-id="${record.id}">
+                    <div class="food-item-info">
+                        <div class="food-item-name">${record.food_name}</div>
+                        <div class="food-item-date">${record.date}</div>
+                    </div>
+                    <div class="food-item-calories">${record.calories} kcal</div>
+                    <button class="food-item-delete" onclick="deleteFoodRecord(${record.id})">✕</button>
+                </div>
+            `).join('');
+        }
+
+        // 删除食物记录
+        async function deleteFoodRecord(recordId) {
+            if (!confirm('确定要删除这条记录吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/food_record/${recordId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showToast('✅ ' + result.message);
+                    loadFoodRecords();
+                } else {
+                    showToast('❌ ' + result.message);
+                }
+            } catch (error) {
+                showToast('❌ 删除失败：' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
